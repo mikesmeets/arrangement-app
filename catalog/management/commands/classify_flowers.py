@@ -67,9 +67,16 @@ class Command(BaseCommand):
             action="store_true",
             help="Re-classify names that already have a pending proposal",
         )
+        parser.add_argument(
+            "--limit",
+            type=int,
+            default=None,
+            help="Max number of distinct names to classify in this run",
+        )
 
     def handle(self, *args, **options):
         overwrite = options["overwrite"]
+        limit = options["limit"]
 
         # Gather distinct raw names from flower products with no flower FK
         products = Product.objects.filter(kind=Product.KIND_FLOWER, flower__isnull=True)
@@ -94,13 +101,17 @@ class Command(BaseCommand):
             self.stdout.write("All names already have pending proposals. Use --overwrite to redo.")
             return
 
+        if limit:
+            name_to_products = dict(list(name_to_products.items())[:limit])
+
         names = list(name_to_products.keys())
-        self.stdout.write(f"Classifying {len(names)} distinct product names...")
+        total_remaining = Product.objects.filter(kind=Product.KIND_FLOWER, flower__isnull=True).values("name").distinct().count()
+        self.stdout.write(f"Classifying {len(names)} names ({total_remaining} total unclassified)...")
 
         client = anthropic.Anthropic(api_key=settings.ANTHROPIC_API_KEY)
 
-        # Send in batches of 50
-        BATCH = 50
+        # Send in batches of 20
+        BATCH = 20
         created = 0
         for i in range(0, len(names), BATCH):
             chunk = names[i : i + BATCH]

@@ -737,13 +737,13 @@ def flower_classify_run(request):
 
     def _run():
         try:
-            call_command("classify_flowers", overwrite=overwrite)
+            call_command("classify_flowers", overwrite=overwrite, limit=20)
         except Exception:
             pass
 
     t = threading.Thread(target=_run, daemon=True)
     t.start()
-    messages.success(request, "Classification started — refresh this page in about 30 seconds to see proposals.")
+    messages.success(request, "Classifying next 20 flowers — refresh in ~15 seconds to see proposals.")
     return redirect("flower-proposals")
 
 
@@ -758,10 +758,15 @@ def flower_proposals(request):
     rejected_count = FlowerClassificationProposal.objects.filter(
         status=FlowerClassificationProposal.STATUS_REJECTED
     ).count()
+    unclassified_count = (
+        Product.objects.filter(kind=Product.KIND_FLOWER, flower__isnull=True)
+        .values("name").distinct().count()
+    )
     return render(request, "catalog/flower_proposals.html", {
         "proposals": pending,
         "approved_count": approved_count,
         "rejected_count": rejected_count,
+        "unclassified_count": unclassified_count,
     })
 
 
