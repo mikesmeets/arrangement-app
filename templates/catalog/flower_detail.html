@@ -28,6 +28,7 @@
       <tr>
         <th>Date received</th>
         <th>Vendor</th>
+        <th>Invoice name</th>
         <th>Qty</th>
         <th>Per-stem cost</th>
         <th>Change</th>
@@ -38,6 +39,7 @@
       <tr class="{% if row.item.expired %}inv-expired{% endif %}">
         <td><a href="{% url 'invoice-review' row.item.invoice.pk %}">{{ row.item.invoice.date }}</a></td>
         <td>{{ row.item.invoice.vendor|default:"—" }}</td>
+        <td class="muted">{{ row.item.product.name }}</td>
         <td>{{ row.item.quantity }}</td>
         <td>${{ row.item.per_stem_cost|floatformat:2 }}</td>
         <td>
@@ -53,7 +55,7 @@
         </td>
       </tr>
       {% empty %}
-      <tr><td colspan="5" class="muted">No purchase history yet for this flower.</td></tr>
+      <tr><td colspan="6" class="muted">No purchase history yet for this flower.</td></tr>
       {% endfor %}
     </tbody>
   </table>
