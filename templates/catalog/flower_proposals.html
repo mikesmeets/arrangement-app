@@ -3,8 +3,17 @@
 {% block content %}
 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
   <h1>Flower Proposals</h1>
-  <div style="display:flex;gap:0.5rem;align-items:center;">
+  <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
     <span class="muted">{{ proposals|length }} pending &middot; {{ approved_count }} approved &middot; {{ rejected_count }} rejected</span>
+    <form method="post" action="{% url 'flower-classify-run' %}">
+      {% csrf_token %}
+      <button type="submit" class="btn">⚡ Classify new flowers</button>
+    </form>
+    <form method="post" action="{% url 'flower-classify-run' %}">
+      {% csrf_token %}
+      <input type="hidden" name="overwrite" value="1">
+      <button type="submit" class="btn btn-secondary">↺ Re-classify all</button>
+    </form>
   </div>
 </div>
 

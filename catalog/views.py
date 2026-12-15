@@ -727,6 +727,23 @@ def _invoice_kind_subtotals(invoice):
 
 
 @login_required
+def flower_classify_run(request):
+    """Trigger the classify_flowers management command server-side."""
+    if request.method != "POST":
+        return HttpResponse(status=405)
+    from django.core.management import call_command
+    from io import StringIO
+    out = StringIO()
+    overwrite = request.POST.get("overwrite") == "1"
+    try:
+        call_command("classify_flowers", overwrite=overwrite, stdout=out)
+        messages.success(request, out.getvalue() or "Classification complete.")
+    except Exception as e:
+        messages.error(request, f"Error: {e}")
+    return redirect("flower-proposals")
+
+
+@login_required
 def flower_proposals(request):
     pending = FlowerClassificationProposal.objects.filter(
         status=FlowerClassificationProposal.STATUS_PENDING
