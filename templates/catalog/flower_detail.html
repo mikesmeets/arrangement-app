@@ -36,7 +36,7 @@
     <tbody>
       {% for row in rows %}
       <tr class="{% if row.item.expired %}inv-expired{% endif %}">
-        <td>{{ row.item.invoice.date }}</td>
+        <td><a href="{% url 'invoice-review' row.item.invoice.pk %}">{{ row.item.invoice.date }}</a></td>
         <td>{{ row.item.invoice.vendor|default:"—" }}</td>
         <td>{{ row.item.quantity }}</td>
         <td>${{ row.item.per_stem_cost|floatformat:2 }}</td>
