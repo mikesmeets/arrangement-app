@@ -97,13 +97,7 @@
             {% if product.flower.image %}
               <img src="{{ product.flower.image.url }}" alt="" class="flower-thumb">
             {% endif %}
-            {% if product.flower %}
-              <span class="flower-btn-name">{{ product.flower.variety.name }}</span>
-              <span class="flower-btn-meta">{{ product.flower.color }}</span>
-              <span class="flower-btn-invoice">{{ product.name }}</span>
-            {% else %}
-              <span class="flower-btn-name">{{ product.name|title }}</span>
-            {% endif %}
+            <span class="flower-btn-name">{{ product.name|title }}</span>
           </button>
         {% endwith %}{% endfor %}
         {% for product in row.products %}
@@ -116,13 +110,7 @@
             {% if product.flower.image %}
               <img src="{{ product.flower.image.url }}" alt="" class="flower-thumb">
             {% endif %}
-            {% if product.flower %}
-              <span class="flower-btn-name">{{ product.flower.variety.name }}</span>
-              <span class="flower-btn-meta">{{ product.flower.color }}</span>
-              <span class="flower-btn-invoice">{{ product.name }}</span>
-            {% else %}
-              <span class="flower-btn-name">{{ product.name|title }}</span>
-            {% endif %}
+            <span class="flower-btn-name">{{ product.name|title }}</span>
           </button>
         {% endfor %}
       </div>
