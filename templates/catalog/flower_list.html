@@ -137,9 +137,14 @@
         <td>
           <div class="swatch-row">
             {% for flower in row.flowers %}
-              <a class="color-splotch" href="{% url 'flower-detail' flower.pk %}"
-                 title="{{ flower.color }} — {{ flower.get_design_category_display }}"
-                 style="background: {{ flower.swatch_background }};"></a>
+              <a href="{% url 'flower-detail' flower.pk %}"
+                 title="{{ flower.color }} — {{ flower.get_design_category_display }}">
+                {% if flower.image %}
+                  <img src="{{ flower.image.url }}" alt="{{ flower.color }}" class="flower-thumb">
+                {% else %}
+                  <span class="color-splotch" style="background: {{ flower.swatch_background }};"></span>
+                {% endif %}
+              </a>
             {% endfor %}
           </div>
         </td>
