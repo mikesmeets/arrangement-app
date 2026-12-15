@@ -6,6 +6,17 @@
   {% if flower.image %}
     <img src="{{ flower.image.url }}" alt="" class="flower-thumb-lg" style="margin-bottom:1rem;">
   {% endif %}
+  {% if flower %}
+    {% with wiki_proposal=flower.proposals.all|dictsort:"pk"|last %}
+    <form method="post" action="{% url 'flower-fetch-image' flower.pk %}" style="display:flex;gap:0.5rem;align-items:center;margin-bottom:1rem;flex-wrap:wrap;">
+      {% csrf_token %}
+      <input type="url" name="wiki_url" placeholder="Wikipedia URL (optional)"
+             value="{% if wiki_proposal %}{{ wiki_proposal.reference_url }}{% endif %}"
+             style="flex:1;min-width:16rem;">
+      <button type="submit" class="btn btn-secondary">🌐 Fetch Wikipedia image</button>
+    </form>
+    {% endwith %}
+  {% endif %}
   <form method="post" enctype="multipart/form-data">
     {% csrf_token %}
     {% include "_form_fields.html" %}

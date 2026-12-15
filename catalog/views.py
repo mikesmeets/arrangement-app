@@ -770,6 +770,56 @@ def flower_proposals(request):
     })
 
 
+def _fetch_wikipedia_image(flower, reference_url):
+    """Download the Wikipedia article lead image and save to flower.image. Best-effort."""
+    if "wikipedia.org/wiki/" not in reference_url:
+        return False
+    try:
+        import json
+        import urllib.request
+        from urllib.parse import unquote, urlparse
+        from django.core.files.base import ContentFile
+
+        page_title = unquote(urlparse(reference_url).path.split("/wiki/")[-1])
+        api_url = f"https://en.wikipedia.org/api/rest_v1/page/summary/{page_title}"
+        req = urllib.request.Request(api_url, headers={"User-Agent": "TreBlooms/1.0"})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            data = json.loads(resp.read())
+        img_url = (data.get("originalimage") or data.get("thumbnail") or {}).get("source")
+        if not img_url:
+            return False
+        img_req = urllib.request.Request(img_url, headers={"User-Agent": "TreBlooms/1.0"})
+        with urllib.request.urlopen(img_req, timeout=15) as img_resp:
+            ext = img_url.split(".")[-1].split("?")[0].lower()
+            filename = f"{page_title}.{ext}"
+            flower.image.save(filename, ContentFile(img_resp.read()), save=True)
+        return True
+    except Exception:
+        return False
+
+
+@login_required
+def flower_fetch_image(request, pk):
+    """POST: fetch Wikipedia image for an existing flower via its proposal reference_url."""
+    if request.method != "POST":
+        return HttpResponse(status=405)
+    flower = get_object_or_404(Flower, pk=pk)
+    wiki_url = request.POST.get("wiki_url", "").strip()
+    # Try supplied URL first, then fall back to any approved proposal's reference_url
+    if not wiki_url:
+        proposal = flower.proposals.exclude(reference_url="").first()
+        wiki_url = proposal.reference_url if proposal else ""
+    if wiki_url:
+        ok = _fetch_wikipedia_image(flower, wiki_url)
+        if ok:
+            messages.success(request, "Wikipedia image fetched.")
+        else:
+            messages.error(request, "Could not fetch image from Wikipedia.")
+    else:
+        messages.warning(request, "No Wikipedia URL found for this flower.")
+    return redirect("flower-edit", pk=pk)
+
+
 @login_required
 def flower_proposal_action(request, pk):
     if request.method != "POST":
@@ -790,27 +840,8 @@ def flower_proposal_action(request, pk):
             design_category=proposal.proposed_design_category,
         )
         # Fetch Wikipedia lead image if not already set
-        if not flower.image and proposal.reference_url and "wikipedia.org/wiki/" in proposal.reference_url:
-            try:
-                import urllib.request
-                from urllib.parse import urlparse, unquote
-                from django.core.files.base import ContentFile
-
-                page_title = unquote(urlparse(proposal.reference_url).path.split("/wiki/")[-1])
-                api_url = f"https://en.wikipedia.org/api/rest_v1/page/summary/{page_title}"
-                req = urllib.request.Request(api_url, headers={"User-Agent": "TreBlooms/1.0"})
-                with urllib.request.urlopen(req, timeout=10) as resp:
-                    import json
-                    data = json.loads(resp.read())
-                img_url = (data.get("originalimage") or data.get("thumbnail") or {}).get("source")
-                if img_url:
-                    img_req = urllib.request.Request(img_url, headers={"User-Agent": "TreBlooms/1.0"})
-                    with urllib.request.urlopen(img_req, timeout=15) as img_resp:
-                        ext = img_url.split(".")[-1].split("?")[0].lower()
-                        filename = f"{page_title}.{ext}"
-                        flower.image.save(filename, ContentFile(img_resp.read()), save=True)
-            except Exception:
-                pass  # Image fetch is best-effort
+        if not flower.image and proposal.reference_url:
+            _fetch_wikipedia_image(flower, proposal.reference_url)
 
         proposal.flower = flower
         proposal.status = FlowerClassificationProposal.STATUS_APPROVED
