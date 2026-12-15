@@ -789,6 +789,29 @@ def flower_proposal_action(request, pk):
             type=proposal.proposed_type,
             design_category=proposal.proposed_design_category,
         )
+        # Fetch Wikipedia lead image if not already set
+        if not flower.image and proposal.reference_url and "wikipedia.org/wiki/" in proposal.reference_url:
+            try:
+                import urllib.request
+                from urllib.parse import urlparse, unquote
+                from django.core.files.base import ContentFile
+
+                page_title = unquote(urlparse(proposal.reference_url).path.split("/wiki/")[-1])
+                api_url = f"https://en.wikipedia.org/api/rest_v1/page/summary/{page_title}"
+                req = urllib.request.Request(api_url, headers={"User-Agent": "TreBlooms/1.0"})
+                with urllib.request.urlopen(req, timeout=10) as resp:
+                    import json
+                    data = json.loads(resp.read())
+                img_url = (data.get("originalimage") or data.get("thumbnail") or {}).get("source")
+                if img_url:
+                    img_req = urllib.request.Request(img_url, headers={"User-Agent": "TreBlooms/1.0"})
+                    with urllib.request.urlopen(img_req, timeout=15) as img_resp:
+                        ext = img_url.split(".")[-1].split("?")[0].lower()
+                        filename = f"{page_title}.{ext}"
+                        flower.image.save(filename, ContentFile(img_resp.read()), save=True)
+            except Exception:
+                pass  # Image fetch is best-effort
+
         proposal.flower = flower
         proposal.status = FlowerClassificationProposal.STATUS_APPROVED
         proposal.save()
