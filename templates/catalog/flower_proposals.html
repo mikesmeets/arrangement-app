@@ -62,6 +62,7 @@
               hx-vals='{"action":"reject"}'
               hx-target="#proposal-{{ p.pk }}"
               hx-swap="outerHTML">✕</button>
+      <a href="https://www.google.com/search?tbm=isch&q={{ p.proposed_variety|urlencode }}+{{ p.proposed_color|urlencode }}+flower" target="_blank" rel="noopener" class="btn btn-secondary" title="Google Images" style="padding:0.4rem 0.6rem;">🖼</a>
       {% if p.reference_url %}
       <a href="{{ p.reference_url }}" target="_blank" rel="noopener" class="btn btn-secondary" title="Reference" style="padding:0.4rem 0.6rem;">↗</a>
       {% endif %}
