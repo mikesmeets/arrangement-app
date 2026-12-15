@@ -364,6 +364,43 @@ class InvoiceLineItem(models.Model):
         super().save(*args, **kwargs)
 
 
+class FlowerClassificationProposal(models.Model):
+    STATUS_PENDING = "pending"
+    STATUS_APPROVED = "approved"
+    STATUS_REJECTED = "rejected"
+    STATUS_CHOICES = [
+        (STATUS_PENDING, "Pending"),
+        (STATUS_APPROVED, "Approved"),
+        (STATUS_REJECTED, "Rejected"),
+    ]
+
+    # The raw invoice name that was classified
+    raw_name = models.CharField(max_length=150)
+    # Products that share this raw name (may be from multiple vendors)
+    products = models.ManyToManyField(Product, blank=True, related_name="classification_proposals")
+
+    # Claude's proposal
+    proposed_category = models.CharField(max_length=100)
+    proposed_variety = models.CharField(max_length=100)
+    proposed_color = models.CharField(max_length=50)
+    proposed_type = models.CharField(max_length=10, choices=Flower.TYPE_CHOICES)
+    proposed_design_category = models.CharField(max_length=10, choices=Flower.DESIGN_CATEGORY_CHOICES)
+    scientific_name = models.CharField(max_length=150, blank=True)
+    reference_url = models.URLField(blank=True)
+    notes = models.TextField(blank=True)
+
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=STATUS_PENDING)
+    # Set when approved — the Flower record that was created/linked
+    flower = models.ForeignKey(Flower, on_delete=models.SET_NULL, null=True, blank=True, related_name="proposals")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["proposed_category", "proposed_variety", "proposed_color"]
+
+    def __str__(self):
+        return f"{self.raw_name} → {self.proposed_variety} ({self.status})"
+
+
 class GlobalSettings(models.Model):
     markup_multiplier = models.DecimalField(max_digits=5, decimal_places=2, default=Decimal("4.00"))
     hard_good_markup_multiplier = models.DecimalField(

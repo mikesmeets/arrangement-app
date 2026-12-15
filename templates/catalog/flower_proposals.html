@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Flower Proposals — TreBlooms{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+  <h1>Flower Proposals</h1>
+  <div style="display:flex;gap:0.5rem;align-items:center;">
+    <span class="muted">{{ proposals|length }} pending &middot; {{ approved_count }} approved &middot; {{ rejected_count }} rejected</span>
+  </div>
+</div>
+
+<p class="muted">Claude classified these invoice names. Approve to create the flower record and link all matching products. Reject to skip.</p>
+
+{% if not proposals %}
+<div class="card">
+  <p class="muted">No pending proposals. Run <code>python manage.py classify_flowers</code> to generate them.</p>
+</div>
+{% else %}
+<div id="proposal-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(18rem,1fr));gap:1rem;margin-top:1rem;">
+  {% for p in proposals %}
+  <div class="card proposal-card" id="proposal-{{ p.pk }}" style="margin:0;padding:1rem;display:flex;flex-direction:column;gap:0.5rem;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.5rem;">
+      <div>
+        <div style="font-weight:700;font-size:1rem;">{{ p.proposed_variety }}</div>
+        <div style="color:#888;font-size:0.8rem;text-transform:uppercase;letter-spacing:0.04em;">{{ p.proposed_color }}</div>
+      </div>
+      <span class="proposal-role proposal-role-{{ p.proposed_design_category }}" title="Design role">{{ p.proposed_design_category }}</span>
+    </div>
+
+    <div style="font-size:0.85rem;color:#555;">
+      <span title="Category">{{ p.proposed_category }}</span>
+      &middot;
+      <span title="Type">{{ p.get_proposed_type_display }}</span>
+      {% if p.scientific_name %}&middot; <em>{{ p.scientific_name }}</em>{% endif %}
+    </div>
+
+    <div style="font-size:0.8rem;color:#888;border-top:1px solid var(--border);padding-top:0.4rem;">
+      Invoice name: <strong>{{ p.raw_name }}</strong>
+      {% if p.products.count > 1 %}<span class="muted">({{ p.products.count }} products)</span>{% endif %}
+    </div>
+
+    {% if p.notes %}
+    <div style="font-size:0.78rem;color:#b06000;background:#fff8ee;border-radius:4px;padding:0.3rem 0.5rem;">{{ p.notes }}</div>
+    {% endif %}
+
+    <div style="display:flex;gap:0.5rem;margin-top:auto;padding-top:0.5rem;">
+      <button class="btn" style="flex:1;"
+              hx-post="{% url 'flower-proposal-action' p.pk %}"
+              hx-vals='{"action":"approve"}'
+              hx-target="#proposal-{{ p.pk }}"
+              hx-swap="outerHTML">✓ Approve</button>
+      <button class="btn btn-secondary"
+              hx-post="{% url 'flower-proposal-action' p.pk %}"
+              hx-vals='{"action":"reject"}'
+              hx-target="#proposal-{{ p.pk }}"
+              hx-swap="outerHTML">✕</button>
+      {% if p.reference_url %}
+      <a href="{{ p.reference_url }}" target="_blank" rel="noopener" class="btn btn-secondary" title="Reference" style="padding:0.4rem 0.6rem;">↗</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

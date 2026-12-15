@@ -26,4 +26,6 @@ urlpatterns = [
     path("invoices/add/", views.invoice_create, name="invoice-create"),
     path("invoices/<int:pk>/review/", views.invoice_review, name="invoice-review"),
     path("invoices/<int:pk>/delete/", views.invoice_delete, name="invoice-delete"),
+    path("flowers/proposals/", views.flower_proposals, name="flower-proposals"),
+    path("flowers/proposals/<int:pk>/action/", views.flower_proposal_action, name="flower-proposal-action"),
 ]

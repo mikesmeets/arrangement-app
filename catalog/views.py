@@ -24,6 +24,8 @@ from .models import (
     Customer,
     Flower,
     FlowerCategory,
+    FlowerClassificationProposal,
+    FlowerVariety,
     Invoice,
     InvoiceLineItem,
     Product,
@@ -722,3 +724,54 @@ def _invoice_kind_subtotals(invoice):
         bucket["qty"] += line_item.quantity
     order = [Product.KIND_FLOWER, Product.KIND_HARD_GOOD, Product.KIND_SUPPLY]
     return [buckets[kind] for kind in order if kind in buckets]
+
+
+@login_required
+def flower_proposals(request):
+    pending = FlowerClassificationProposal.objects.filter(
+        status=FlowerClassificationProposal.STATUS_PENDING
+    ).prefetch_related("products")
+    approved_count = FlowerClassificationProposal.objects.filter(
+        status=FlowerClassificationProposal.STATUS_APPROVED
+    ).count()
+    rejected_count = FlowerClassificationProposal.objects.filter(
+        status=FlowerClassificationProposal.STATUS_REJECTED
+    ).count()
+    return render(request, "catalog/flower_proposals.html", {
+        "proposals": pending,
+        "approved_count": approved_count,
+        "rejected_count": rejected_count,
+    })
+
+
+@login_required
+def flower_proposal_action(request, pk):
+    if request.method != "POST":
+        return HttpResponse(status=405)
+    proposal = get_object_or_404(FlowerClassificationProposal, pk=pk)
+    action = request.POST.get("action")
+
+    if action == "approve":
+        category, _ = FlowerCategory.objects.get_or_create(name=proposal.proposed_category)
+        variety, _ = FlowerVariety.objects.get_or_create(
+            category=category, name=proposal.proposed_variety
+        )
+        flower, _ = Flower.objects.get_or_create(
+            category=category,
+            variety=variety,
+            color=proposal.proposed_color,
+            type=proposal.proposed_type,
+            design_category=proposal.proposed_design_category,
+        )
+        proposal.flower = flower
+        proposal.status = FlowerClassificationProposal.STATUS_APPROVED
+        proposal.save()
+        # Link all associated products to this flower
+        proposal.products.update(flower=flower)
+
+    elif action == "reject":
+        proposal.status = FlowerClassificationProposal.STATUS_REJECTED
+        proposal.save()
+
+    # Return the next pending proposal card or empty string (HTMX will remove it)
+    return HttpResponse(status=204)

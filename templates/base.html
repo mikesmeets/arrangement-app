@@ -133,6 +133,11 @@
     .flower-btn-name { font-weight: 700; line-height: 1.2; word-break: break-word; hyphens: auto; }
     .flower-btn-meta { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; opacity: 0.7; word-break: break-word; }
     .flower-btn-invoice { font-size: 0.7rem; opacity: 0.5; word-break: break-word; margin-top: 0.1rem; }
+    .proposal-role { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.15rem 0.4rem; border-radius: 3px; font-weight: 700; white-space: nowrap; }
+    .proposal-role-focal { background: #fce8f0; color: #9c3a63; }
+    .proposal-role-filler { background: #fff3e0; color: #b06000; }
+    .proposal-role-line { background: #e8f0fe; color: #1a56a0; }
+    .proposal-role-greenery { background: #e6f4ea; color: #2d6a4f; }
     .flower-btn.design-focal { border-color: #c2477a; }
     .flower-btn.design-filler { border-color: #e0a13a; }
     .flower-btn.design-line { border-color: #3a8ee0; }
@@ -469,6 +474,7 @@
       <a href="{% url 'customer-list' %}">Customers</a>
       <a href="{% url 'subscription-list' %}">Subscriptions</a>
       <a href="{% url 'flower-list' %}">Flowers</a>
+      <a href="{% url 'flower-proposals' %}">Classify</a>
       <a href="{% url 'admin:index' %}">Admin</a>
       <form method="post" action="{% url 'logout' %}" style="display:inline">
         {% csrf_token %}
@@ -502,6 +508,10 @@
     <a href="{% url 'flower-list' %}" class="nav-link" onclick="closeNav()">
       <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2a4 4 0 0 1 4 4 4 4 0 0 1 4 4 4 4 0 0 1-4 4 4 4 0 0 1-4 4 4 4 0 0 1-4-4 4 4 0 0 1-4-4 4 4 0 0 1 4-4 4 4 0 0 1 4-4z"/></svg>
       Flowers
+    </a>
+    <a href="{% url 'flower-proposals' %}" class="nav-link" onclick="closeNav()">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      Classify
     </a>
     <a href="{% url 'vendor-list' %}" class="nav-link" onclick="closeNav()">
       <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
